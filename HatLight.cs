@@ -28,6 +28,12 @@ namespace OniHatLights
             base.OnSpawn();
             animController = GetComponent<KBatchedAnimController>();
             resume = GetComponent<MinionResume>();
+            // Duplicants shown on the start and printing pod screens are MinionIdentity objects with no
+            // skills. They are not in a colony, so they get no light, and RenderEveryTick skips them.
+            if (resume == null || animController == null)
+            {
+                return;
+            }
             // ReadSettings gives null until the options file has been written once.
             settings = POptions.ReadSettings<HatLightsSettings>() ?? new HatLightsSettings();
 
