@@ -1,0 +1,57 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <!-- The game's own assemblies reference netstandard 2.1 (Unity 6 default API profile). -->
+    <TargetFramework>netstandard2.1</TargetFramework>
+    <AssemblyName>HatLights</AssemblyName>
+    <RootNamespace>OniHatLights</RootNamespace>
+    <Nullable>disable</Nullable>
+    <!-- ILRepack only sees PLib's DLL, to merge into the mod, if NuGet assemblies are copied locally. -->
+    <CopyLocalLockFileAssemblies>true</CopyLocalLockFileAssemblies>
+    <OniManaged Condition="'$(OniManaged)' == ''">D:\Games\Steam\steamapps\common\OxygenNotIncluded\OxygenNotIncluded_Data\Managed</OniManaged>
+    <!-- Dev mods are not auto-disabled by the game after a crash, unlike Steam ones. -->
+    <ModDir>$(USERPROFILE)\Documents\Klei\OxygenNotIncluded\mods\Dev\$(MSBuildProjectName)</ModDir>
+  </PropertyGroup>
+
+  <!-- Private=false: the game already ships these, so they must not be copied next to the mod. -->
+  <ItemGroup>
+    <Reference Include="Assembly-CSharp">
+      <HintPath>$(OniManaged)\Assembly-CSharp.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <!-- KMonoBehaviour and the ISim* tick interfaces live here. -->
+    <Reference Include="Assembly-CSharp-firstpass">
+      <HintPath>$(OniManaged)\Assembly-CSharp-firstpass.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <!-- Options attributes ([JsonObject], [JsonProperty]) come from the game's own Newtonsoft. -->
+    <Reference Include="Newtonsoft.Json">
+      <HintPath>$(OniManaged)\Newtonsoft.Json.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="UnityEngine.CoreModule">
+      <HintPath>$(OniManaged)\UnityEngine.CoreModule.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+  </ItemGroup>
+
+  <!-- Lib.Harmony.Ref is a compile-time Harmony, matched to the game's 2.4.2, which PLib needs. PLib
+       is merged into HatLights.dll by ILRepack so the mod stays a single file. -->
+  <ItemGroup>
+    <PackageReference Include="Lib.Harmony.Ref" Version="2.4.2" />
+    <PackageReference Include="PLib" Version="4.26.0">
+      <PrivateAssets>all</PrivateAssets>
+    </PackageReference>
+    <PackageReference Include="ILRepack.Lib.MSBuild.Task" Version="2.0.48">
+      <PrivateAssets>all</PrivateAssets>
+    </PackageReference>
+  </ItemGroup>
+
+  <!-- After the merge, or the unmerged DLL would be deployed. -->
+  <Target Name="DeployToDevMods" AfterTargets="MergePLib">
+    <Copy SourceFiles="$(TargetPath);$(MSBuildProjectDirectory)\mod.yaml;$(MSBuildProjectDirectory)\mod_info.yaml"
+          DestinationFolder="$(ModDir)" />
+    <Message Importance="high" Text="Deployed to $(ModDir)" />
+  </Target>
+
+</Project>

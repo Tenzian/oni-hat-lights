@@ -1,0 +1,19 @@
+<Project>
+
+  <!-- Merges PLib into HatLights.dll so the mod stays a single file. Only PLib is merged: the game's
+       assemblies and Harmony are resolved from its Managed folder but never copied in. Having this
+       file also switches off the package's default merge-everything target. -->
+  <Target Name="MergePLib" AfterTargets="Build">
+    <ItemGroup>
+      <InputAssemblies Include="$(TargetPath)" />
+      <InputAssemblies Include="$(OutDir)PLib.dll" />
+    </ItemGroup>
+    <ILRepack Parallel="true"
+              DebugInfo="true"
+              InputAssemblies="@(InputAssemblies)"
+              TargetKind="SameAsPrimaryAssembly"
+              LibraryPath="$(OniManaged)"
+              OutputFile="$(TargetPath)" />
+  </Target>
+
+</Project>
