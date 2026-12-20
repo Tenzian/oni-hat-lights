@@ -84,7 +84,7 @@ namespace OniHatLights
             light.shape = LightShape.Circle;
             light.Range = settings.Range;
             light.Lux = settings.Lux;
-            light.Color = LIGHT2D.LIGHT_YELLOW;
+            light.Color = LIGHT2D.LIGHT_ORANGE;
             light.overlayColour = LIGHT2D.LIGHT_OVERLAY;
             light.drawOverlay = true;
         }
